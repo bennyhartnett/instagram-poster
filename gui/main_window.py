@@ -1,5 +1,5 @@
 """Main application window."""
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from PySide6 import QtCore, QtWidgets
@@ -96,9 +96,12 @@ class MainWindow(QtWidgets.QMainWindow):
         if dlg.exec():
             template = dlg.schedule_template
             if template:
-                now = datetime.utcnow()
-                dt = datetime.combine(now.date(), template[0])
-                video.scheduled_at = dt
+                # The dialog shows local times; the scheduler compares in UTC.
+                now = datetime.now()
+                local = datetime.combine(now.date(), template[0])
+                if local <= now:
+                    local += timedelta(days=1)
+                video.scheduled_at = local.astimezone(timezone.utc).replace(tzinfo=None)
                 self.session.commit()
                 self.load_videos()
 
