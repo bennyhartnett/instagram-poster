@@ -12,7 +12,11 @@ def post_due_videos(session: Session, max_posts_per_day: int):
     now = datetime.utcnow()
     videos = (
         session.query(Video)
-        .filter(Video.scheduled_at <= now, Video.posted_at.is_(None))
+        .filter(
+            Video.scheduled_at <= now,
+            Video.posted_at.is_(None),
+            Video.is_active.is_(True),
+        )
         .order_by(Video.scheduled_at)
         .all()
     )
