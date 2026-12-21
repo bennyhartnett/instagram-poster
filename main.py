@@ -34,9 +34,12 @@ def main() -> None:
     session.settings = settings
 
     # Start folder watcher
-    if settings.get("watch_folder"):
-        observer = watcher.start_watcher(settings["watch_folder"], session)
+    watch_folder = settings.get("watch_folder")
+    if watch_folder and Path(watch_folder).is_dir():
+        observer = watcher.start_watcher(watch_folder, session)
     else:
+        if watch_folder:
+            print(f"Watch folder not found, not watching: {watch_folder}")
         observer = None
 
     sched = scheduler.create_scheduler(
