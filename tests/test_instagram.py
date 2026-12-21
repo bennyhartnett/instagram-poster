@@ -53,7 +53,7 @@ def test_post_to_instagram(monkeypatch):
         else:
             return SimpleNamespace(json=lambda: {"id": "container1"}, raise_for_status=lambda: None)
 
-    def fake_get(url, params=None):
+    def fake_get(url, params=None, timeout=None):
         gets.append((url, params))
         return SimpleNamespace(json=lambda: {"status_code": "FINISHED"})
 

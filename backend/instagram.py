@@ -17,6 +17,7 @@ import requests
 from .models import Video
 
 API = "https://graph.facebook.com/v21.0"
+PROCESSING_TIMEOUT = 600  # seconds to wait for Instagram to process a video
 
 # ---------------------------------------------------------------------------
 # Local HTTP server to expose files to the Instagram API
@@ -86,15 +87,19 @@ def post_to_instagram(session, video):
     r.raise_for_status()
     container_id = r.json()["id"]
 
+    deadline = time.monotonic() + PROCESSING_TIMEOUT
     while True:
         status = requests.get(
             f"{API}/{container_id}",
             params={"fields": "status_code", "access_token": token},
+            timeout=30,
         ).json()["status_code"]
         if status == "FINISHED":
             break
         elif status == "ERROR":
             raise RuntimeError("IG processing failed")
+        if time.monotonic() > deadline:
+            raise TimeoutError("IG processing did not finish in time")
         time.sleep(10)
 
     r = requests.post(
