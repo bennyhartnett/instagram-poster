@@ -123,6 +123,13 @@ class MainWindow(QtWidgets.QMainWindow):
         video = self._current_video()
         if not video:
             return
+        answer = QtWidgets.QMessageBox.question(
+            self,
+            "Delete video",
+            f"Move {Path(video.file_path).name} to the Recycle Bin?",
+        )
+        if answer != QtWidgets.QMessageBox.StandardButton.Yes:
+            return
         try:
             send2trash(video.file_path)
         except Exception as exc:  # pragma: no cover - OS errors
