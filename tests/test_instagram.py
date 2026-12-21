@@ -75,7 +75,7 @@ def test_refresh_metrics(monkeypatch):
 
     monkeypatch.setattr(instagram.keyring, "get_password", lambda *a, **k: "token")
 
-    def fake_get(url, params=None):
+    def fake_get(url, params=None, timeout=None):
         return SimpleNamespace(json=lambda: {"like_count": 1, "comments_count": 2, "video_view_count": 3})
 
     monkeypatch.setattr(instagram.requests, "get", fake_get)

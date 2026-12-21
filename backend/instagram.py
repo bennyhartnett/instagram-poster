@@ -115,10 +115,14 @@ def refresh_metrics(session):
     token = keyring.get_password("ig_scheduler", "long_lived_token")
     vids = session.query(Video).filter(Video.insta_media_id.isnot(None)).all()
     for v in vids:
-        r = requests.get(
-            f"{API}/{v.insta_media_id}",
-            params={"fields": "like_count,comments_count,video_view_count", "access_token": token},
-        ).json()
+        try:
+            r = requests.get(
+                f"{API}/{v.insta_media_id}",
+                params={"fields": "like_count,comments_count,video_view_count", "access_token": token},
+                timeout=30,
+            ).json()
+        except (requests.RequestException, ValueError):
+            continue
         v.likes = r.get("like_count", 0)
         v.comments = r.get("comments_count", 0)
         v.views = r.get("video_view_count", 0)
