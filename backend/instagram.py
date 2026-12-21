@@ -133,6 +133,7 @@ def post_to_instagram(session, video):
         f"{API}/{user_id}/media_publish",
         data={"creation_id": container_id},
         params={"access_token": token},
+        timeout=60,
     )
     r.raise_for_status()
     video.insta_media_id = r.json()["id"]
