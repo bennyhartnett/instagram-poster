@@ -22,7 +22,7 @@ class VideoItemWidget(QtWidgets.QWidget):
         self.thumb = QtWidgets.QLabel()
         self.thumb.setFixedSize(160, 90)
         self.thumb.setScaledContents(True)
-        pix = _generate_thumbnail(video_path)
+        pix = _cached_thumbnail(video_path)
         if not pix.isNull():
             self.thumb.setPixmap(pix)
         layout.addWidget(self.thumb)
@@ -37,6 +37,19 @@ class VideoItemWidget(QtWidgets.QWidget):
     def _open_player(self) -> None:
         dlg = _PlayerDialog(self.video_path, self)
         dlg.exec()
+
+
+_THUMBNAILS: dict[str, QtGui.QPixmap] = {}
+
+
+def _cached_thumbnail(video_path: str) -> QtGui.QPixmap:
+    """Return the thumbnail for ``video_path``, generating it only once."""
+    pix = _THUMBNAILS.get(video_path)
+    if pix is None:
+        pix = _generate_thumbnail(video_path)
+        if not pix.isNull():
+            _THUMBNAILS[video_path] = pix
+    return pix
 
 
 def _generate_thumbnail(video_path: str) -> QtGui.QPixmap:
