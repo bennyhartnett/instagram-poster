@@ -7,7 +7,7 @@ from send2trash import send2trash
 
 from .widgets import VideoItemWidget
 
-from backend.models import Video
+from backend.models import Video, utcnow
 from backend.instagram import post_to_instagram
 from .schedule_dialog import ScheduleDialog
 
@@ -121,7 +121,7 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         try:
             post_to_instagram(self.session, video)
-            video.posted_at = datetime.utcnow()
+            video.posted_at = utcnow()
             self.session.commit()
         except Exception as exc:  # pragma: no cover - network errors
             video.last_error = str(exc)
