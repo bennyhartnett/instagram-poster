@@ -68,6 +68,11 @@ def _local_http_url(file_path: str) -> str:
     return f"http://127.0.0.1:{port}/{dest.name}"
 
 
+def _caption(video) -> str:
+    """Join title and description, skipping whichever is empty."""
+    return "\n\n".join(part for part in (video.title, video.description) if part)
+
+
 def post_to_instagram(session, video):
     token = keyring.get_password("ig_scheduler", "long_lived_token")
     user_id = session.settings.get("instagram_user_id", "")
@@ -78,7 +83,7 @@ def post_to_instagram(session, video):
         f"{API}/{user_id}/media",
         data={
             "video_url": _local_http_url(video.file_path),
-            "caption": f"{video.title}\n\n{video.description}",
+            "caption": _caption(video),
             "published": "false",
         },
         params={"access_token": token},
