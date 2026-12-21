@@ -1,5 +1,5 @@
 """Background scheduler configuration."""
-from datetime import datetime, date
+from datetime import datetime
 from apscheduler.schedulers.background import BackgroundScheduler
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -23,7 +23,7 @@ def post_due_videos(session: Session, max_posts_per_day: int):
 
     todays_count = (
         session.query(Video)
-        .filter(func.date(Video.posted_at) == date.today())
+        .filter(func.date(Video.posted_at) == now.date().isoformat())
         .count()
     )
     allowance = max(0, max_posts_per_day - todays_count)
