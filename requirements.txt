@@ -6,5 +6,4 @@ ffmpeg-python
 requests
 keyring
 pytz
-alembic
 send2trash
