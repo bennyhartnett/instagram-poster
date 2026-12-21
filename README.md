@@ -34,7 +34,7 @@ pytest
 | Layer                     | Package / Framework             | Purpose                                                                                   |
 |---------------------------|---------------------------------|-------------------------------------------------------------------------------------------|
 | Desktop GUI               | PySide 6 (Qt for Python)        | Native look and feel on Windows/macOS/Linux; rich widgets such as trees and media player. |
-| ORM & DB                  | SQLAlchemy 2 + SQLite           | Single file DB (`project.db`) with autocommits and migrations via Alembic.                |
+| ORM & DB                  | SQLAlchemy 2 + SQLite           | Single file DB (`project.db`) next to the app; tables are created on first run.          |
 | Video playback & thumbnails | PySide6.QtMultimedia + ffmpeg-python | Playback and thumbnail generation.                                                        |
 | File Watch / Hashing      | watchdog + `hashlib.sha256`     | Detect new videos and avoid duplicates.                                                   |
 | Task Scheduler            | APScheduler (background thread) | Cron/interval/date jobs; persists next-run times so jobs survive restarts.               |
@@ -306,7 +306,7 @@ main.py
 
 Running `python main.py`:
 
-1. Spins up the SQLite DB (migrates if first run).
+1. Spins up the SQLite DB (creates the tables on first run).
 2. Starts the folder watcher.
 3. Loads the APScheduler jobs (posting & metrics).
 4. Presents the PySide 6 window.
@@ -316,7 +316,6 @@ Everything persists in local files; the only network calls are to Instagram when
 ### Next Steps
 
 * Install permissions – ensure your Facebook App is in Live mode and the token includes `instagram_content_publish`.
-* Unit tests – create pytest fixtures for hashing, DB operations and mock the Graph API calls with responses.
-* Graceful shutdown – trap `QApplication.aboutToQuit` → `sched.shutdown(wait=False)` → `observer.stop()`.
+* Public video hosting – Instagram fetches `video_url` from its own servers, so the local `127.0.0.1` server only works for testing. Upload to S3 or similar for real posts.
 
 With this all Python plan you get a native desktop scheduler, zero external servers and clear boundaries between GUI, persistence and the posting engine.
