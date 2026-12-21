@@ -36,6 +36,11 @@ def test_main_window_load_and_delete(monkeypatch, tmp_path):
 
     item = win.tree.topLevelItem(0)
     win.tree.setCurrentItem(item)
+    monkeypatch.setattr(
+        QtWidgets.QMessageBox,
+        "question",
+        lambda *a, **k: QtWidgets.QMessageBox.StandardButton.Yes,
+    )
     win.delete_selected()
 
     assert session.get(Video, video.id).is_active is False
