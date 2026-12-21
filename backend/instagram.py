@@ -79,10 +79,11 @@ def post_to_instagram(session, video):
     if not token or not user_id:
         raise RuntimeError("Instagram credentials not configured")
 
+    video_url = _local_http_url(video.file_path)
     r = requests.post(
         f"{API}/{user_id}/media",
         data={
-            "video_url": _local_http_url(video.file_path),
+            "video_url": video_url,
             "caption": _caption(video),
             "published": "false",
         },
@@ -114,6 +115,9 @@ def post_to_instagram(session, video):
     )
     r.raise_for_status()
     video.insta_media_id = r.json()["id"]
+
+    # Instagram has fetched the file by now, so drop our temporary copy.
+    (SERVE_DIR / video_url.rsplit("/", 1)[-1]).unlink(missing_ok=True)
 
 
 def refresh_metrics(session):
