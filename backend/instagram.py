@@ -36,7 +36,7 @@ def start_http_server(port: int = 0) -> int:
 
     SERVE_DIR.mkdir(parents=True, exist_ok=True)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SERVE_DIR))
-    _SERVER = socketserver.TCPServer(("127.0.0.1", port), handler)
+    _SERVER = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
     _PORT = _SERVER.server_address[1]
     _THREAD = threading.Thread(target=_SERVER.serve_forever, daemon=True)
     _THREAD.start()
