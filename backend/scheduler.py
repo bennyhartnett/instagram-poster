@@ -15,6 +15,7 @@ def post_due_videos(session: Session, max_posts_per_day: int):
             Video.scheduled_at <= now,
             Video.posted_at.is_(None),
             Video.is_active.is_(True),
+            Video.last_error.is_(None),
         )
         .order_by(Video.scheduled_at)
         .all()
