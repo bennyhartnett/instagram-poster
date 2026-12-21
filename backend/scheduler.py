@@ -1,15 +1,14 @@
 """Background scheduler configuration."""
-from datetime import datetime
 from apscheduler.schedulers.background import BackgroundScheduler
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from .models import Video
+from .models import Video, utcnow
 from .instagram import post_to_instagram, refresh_metrics
 
 
 def post_due_videos(session: Session, max_posts_per_day: int):
-    now = datetime.utcnow()
+    now = utcnow()
     videos = (
         session.query(Video)
         .filter(
@@ -30,7 +29,7 @@ def post_due_videos(session: Session, max_posts_per_day: int):
     for vid in videos[:allowance]:
         try:
             post_to_instagram(session, vid)
-            vid.posted_at = datetime.utcnow()
+            vid.posted_at = utcnow()
             session.commit()
         except Exception as exc:  # pragma: no cover - network errors
             vid.last_error = str(exc)
