@@ -17,7 +17,14 @@ class FolderHandler(FileSystemEventHandler):
     def on_created(self, event):
         if event.is_directory:
             return
-        path = pathlib.Path(event.src_path)
+        self._add(pathlib.Path(event.src_path))
+
+    def on_moved(self, event):
+        if event.is_directory:
+            return
+        self._add(pathlib.Path(event.dest_path))
+
+    def _add(self, path: pathlib.Path) -> None:
         if path.suffix.lower() not in {".mp4", ".mov", ".mkv"}:
             return
         sha256 = _hash_file(path)
