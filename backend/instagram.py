@@ -28,6 +28,17 @@ _THREAD: threading.Thread | None = None
 _PORT: int | None = None
 
 
+class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+    """File handler that doesn't log requests.
+
+    Windowed builds have no stderr, so the default per-request log line
+    would raise and abort the request.
+    """
+
+    def log_message(self, format, *args):  # noqa: A002 - base class signature
+        pass
+
+
 def start_http_server(port: int = 0) -> int:
     """Start a background HTTP server serving ``SERVE_DIR``."""
     global _SERVER, _THREAD, _PORT
@@ -35,7 +46,7 @@ def start_http_server(port: int = 0) -> int:
         return _PORT or 0
 
     SERVE_DIR.mkdir(parents=True, exist_ok=True)
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SERVE_DIR))
+    handler = functools.partial(_QuietHandler, directory=str(SERVE_DIR))
     _SERVER = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
     _PORT = _SERVER.server_address[1]
     _THREAD = threading.Thread(target=_SERVER.serve_forever, daemon=True)
