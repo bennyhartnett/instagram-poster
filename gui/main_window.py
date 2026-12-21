@@ -109,6 +109,11 @@ class MainWindow(QtWidgets.QMainWindow):
         video = self._current_video()
         if not video:
             return
+        if video.posted_at:
+            QtWidgets.QMessageBox.information(
+                self, "Already posted", "This video has already been posted."
+            )
+            return
         try:
             post_to_instagram(self.session, video)
             video.posted_at = datetime.utcnow()
