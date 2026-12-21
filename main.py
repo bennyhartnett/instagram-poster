@@ -17,6 +17,7 @@ def _graceful_shutdown(app: QtWidgets.QApplication, sched, observer) -> None:
 
 from backend import db, models, watcher, scheduler
 from backend.instagram import stop_http_server
+from backend.paths import app_dir
 from gui.main_window import MainWindow
 
 
@@ -28,7 +29,7 @@ def main() -> None:
     # Load settings
     import json
     from pathlib import Path
-    settings_path = Path(__file__).resolve().parent / "settings.json"
+    settings_path = app_dir() / "settings.json"
     with settings_path.open("r", encoding="utf-8") as f:
         settings = json.load(f)
     session.settings = settings
