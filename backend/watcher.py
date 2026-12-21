@@ -1,6 +1,7 @@
 """Folder watching and hashing utilities."""
 import hashlib
 import pathlib
+import time
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
@@ -27,6 +28,8 @@ class FolderHandler(FileSystemEventHandler):
     def _add(self, path: pathlib.Path) -> None:
         if path.suffix.lower() not in {".mp4", ".mov", ".mkv"}:
             return
+        if not _wait_until_complete(path):
+            return
         sha256 = _hash_file(path)
         if not self.session.query(Video).filter_by(sha256=sha256).first():
             self.session.add(Video(file_path=str(path), sha256=sha256))
@@ -39,6 +42,22 @@ def _hash_file(path: pathlib.Path, chunk_size: int = 8192) -> str:
         for blk in iter(lambda: f.read(chunk_size), b""):
             h.update(blk)
     return h.hexdigest()
+
+
+def _wait_until_complete(path: pathlib.Path, interval: float = 1.0, timeout: float = 600.0) -> bool:
+    """Wait until ``path`` stops growing. False if it vanished or never settled."""
+    deadline = time.monotonic() + timeout
+    last_size = -1
+    while time.monotonic() < deadline:
+        try:
+            size = path.stat().st_size
+        except FileNotFoundError:
+            return False
+        if size == last_size:
+            return True
+        last_size = size
+        time.sleep(interval)
+    return False
 
 
 def start_watcher(folder: str, session) -> Observer:
