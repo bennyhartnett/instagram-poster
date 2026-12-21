@@ -63,6 +63,12 @@ def _wait_until_complete(path: pathlib.Path, interval: float = 1.0, timeout: flo
 def start_watcher(folder: str, session) -> Observer:
     """Start an Observer thread watching the given folder."""
     handler = FolderHandler(session)
+
+    # Pick up videos that arrived while the app was closed.
+    for path in sorted(pathlib.Path(folder).iterdir()):
+        if path.is_file() and not session.query(Video).filter_by(file_path=str(path)).first():
+            handler._add(path)
+
     obs = Observer()
     obs.schedule(handler, folder, recursive=False)
     obs.daemon = True
