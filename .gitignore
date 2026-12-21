@@ -2,3 +2,16 @@ __pycache__/
 *.pyc
 project.db
 .env
+
+# Virtual environments
+.venv/
+venv/
+
+# PyInstaller output
+build/
+dist/
+*.spec
+
+# Test output
+.pytest_cache/
+.coverage
