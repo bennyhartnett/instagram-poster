@@ -57,11 +57,14 @@ class MainWindow(QtWidgets.QMainWindow):
         self.tree.clear()
         videos = self.session.query(Video).filter_by(is_active=True).all()
         for video in videos:
-            status = (
-                "Posted"
-                if video.posted_at
-                else ("Scheduled" if video.scheduled_at else "Unscheduled")
-            )
+            if video.posted_at:
+                status = "Posted"
+            elif video.last_error:
+                status = "Error"
+            elif video.scheduled_at:
+                status = "Scheduled"
+            else:
+                status = "Unscheduled"
             item = QtWidgets.QTreeWidgetItem([
                 "",  # widget will be set below
                 status,
@@ -69,6 +72,8 @@ class MainWindow(QtWidgets.QMainWindow):
                 str(video.posted_at) if video.posted_at else "",
             ])
             item.setData(0, QtCore.Qt.UserRole, video.id)
+            if status == "Error":
+                item.setToolTip(1, video.last_error)
             self.tree.addTopLevelItem(item)
 
             widget = VideoItemWidget(
