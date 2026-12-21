@@ -27,7 +27,9 @@ def main() -> None:
 
     # Load settings
     import json
-    with open("settings.json", "r") as f:
+    from pathlib import Path
+    settings_path = Path(__file__).resolve().parent / "settings.json"
+    with settings_path.open("r", encoding="utf-8") as f:
         settings = json.load(f)
     session.settings = settings
 
