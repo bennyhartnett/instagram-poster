@@ -144,6 +144,8 @@ def post_to_instagram(session, video):
 
 def refresh_metrics(session):
     token = keyring.get_password("ig_scheduler", "long_lived_token")
+    if not token:
+        return
     vids = session.query(Video).filter(Video.insta_media_id.isnot(None)).all()
     for v in vids:
         try:
