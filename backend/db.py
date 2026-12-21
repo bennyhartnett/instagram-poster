@@ -2,7 +2,10 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-ENGINE = create_engine("sqlite:///project.db", echo=False, future=True)
+from .paths import app_dir
+
+DB_PATH = app_dir() / "project.db"
+ENGINE = create_engine(f"sqlite:///{DB_PATH.as_posix()}", echo=False, future=True)
 SessionLocal = sessionmaker(bind=ENGINE, autoflush=False, autocommit=False)
 
 
