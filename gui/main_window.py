@@ -107,6 +107,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 if local <= now:
                     local += timedelta(days=1)
                 video.scheduled_at = local.astimezone(timezone.utc).replace(tzinfo=None)
+                video.last_error = None
                 self.session.commit()
                 self.load_videos()
 
@@ -122,6 +123,7 @@ class MainWindow(QtWidgets.QMainWindow):
         try:
             post_to_instagram(self.session, video)
             video.posted_at = utcnow()
+            video.last_error = None
             self.session.commit()
         except Exception as exc:  # pragma: no cover - network errors
             video.last_error = str(exc)
