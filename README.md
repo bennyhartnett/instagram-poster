@@ -268,7 +268,7 @@ Up to 25 rows. On Save, active rows are converted into a per‑day template. The
 1. Create a virtual environment using Python 3.11+ and install dependencies:
 
    ```bash
-   pip install pyside6 sqlalchemy apscheduler watchdog ffmpeg-python requests keyring pytz alembic
+   pip install -r requirements.txt
    ```
 
 2. Ensure the FFmpeg binary is on `PATH` (on Windows bundle `ffmpeg.exe` in `./bin`).
