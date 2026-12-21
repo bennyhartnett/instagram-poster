@@ -22,7 +22,7 @@ def post_due_videos(session: Session, max_posts_per_day: int):
         .filter(func.date(Video.posted_at) == date.today())
         .count()
     )
-    allowance = max_posts_per_day - todays_count
+    allowance = max(0, max_posts_per_day - todays_count)
     for vid in videos[:allowance]:
         try:
             post_to_instagram(session, vid)
