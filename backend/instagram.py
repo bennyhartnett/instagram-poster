@@ -84,6 +84,13 @@ def _caption(video) -> str:
     return "\n\n".join(part for part in (video.title, video.description) if part)
 
 
+def _graph_error(body) -> str:
+    """Return the readable message from a Graph API error response."""
+    if isinstance(body, dict) and isinstance(body.get("error"), dict):
+        return body["error"].get("message") or "Instagram API error"
+    return "Unexpected response from Instagram"
+
+
 def post_to_instagram(session, video):
     token = keyring.get_password("ig_scheduler", "long_lived_token")
     user_id = session.settings.get("instagram_user_id", "")
@@ -106,11 +113,14 @@ def post_to_instagram(session, video):
 
     deadline = time.monotonic() + PROCESSING_TIMEOUT
     while True:
-        status = requests.get(
+        body = requests.get(
             f"{API}/{container_id}",
             params={"fields": "status_code", "access_token": token},
             timeout=30,
-        ).json()["status_code"]
+        ).json()
+        if "status_code" not in body:
+            raise RuntimeError(_graph_error(body))
+        status = body["status_code"]
         if status == "FINISHED":
             break
         elif status == "ERROR":
