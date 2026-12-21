@@ -60,7 +60,7 @@ def _local_http_url(file_path: str) -> str:
 
     src = Path(file_path)
     with src.open("rb") as f:
-        sha = hashlib.sha256(f.read()).hexdigest()
+        sha = hashlib.file_digest(f, "sha256").hexdigest()
     dest = SERVE_DIR / f"{sha}{src.suffix}"
     if not dest.exists():
         shutil.copy2(src, dest)
