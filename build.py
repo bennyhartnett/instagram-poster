@@ -16,6 +16,7 @@ def main() -> int:
         "IGScheduler",
         "--exclude-module=tkinter",
         "--onefile",
+        "--windowed",
         str(root / "main.py"),
     ]
     if sys.platform.startswith("win"):
